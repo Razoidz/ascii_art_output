@@ -1,83 +1,75 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"strings"
-	"flag"
 )
 
 func main() {
+	// Define output flag
+	var outputfile string
+	flag.StringVar(&outputfile, "output", "", "output the ascii character to the file defined")
+	flag.Parse()
 
-	
-	if len(os.Args) < 2 || len(os.Args) > 4 {
-		fmt.Println("Usage: go run . [OPTION] [STRING] [BANNER] \n  EX: go run . --output=<fileName.txt> something standard")
+	args := flag.Args()
+	if len(args) < 1 || len(args) > 2 {
+		fmt.Println("Usage: go run . [OPTION] [STRING] [BANNER]")
+		fmt.Println("EX: go run . --output=<fileName.txt> something standard")
 		return
 	}
 
-	var outputfile string
-	flag.StringVar(&outputfile, "output", "output.txt", "output the ascii character to the file defined")
-	//output := flag.String("output", "", "output the ascii charcter to the file defined")
-	flag.Parse()
-	
-	args := flag.Args()
-	var input string
-
+	input := args[0]
 	bannerFile := "standard.txt"
-
-	input = args[0]
-
-	if len(args) == 2  {
+	if len(args) == 2 {
 		bannerFile = args[1]
 		if !strings.HasSuffix(bannerFile, ".txt") {
 			bannerFile += ".txt"
 		}
 	}
 
+	// Load banner file
 	data, err := os.ReadFile(bannerFile)
-
 	if err != nil {
-		fmt.Println("Error reading file", err)
+		fmt.Println("Error reading banner file:", err)
 		return
 	}
 
-	banner := string(data)
+	banner := strings.ReplaceAll(string(data), "\r", "")
+	bannerLines := strings.Split(banner, "\n")
 
-	banner = strings.ReplaceAll(banner, "\r", "")
-
-	bannerTwo := strings.Split(banner, "\n")
-
-
-	line := strings.Split(input, "\\n")
+	// Split input on \n (escaped newlines)
+	lines := strings.Split(input, "\\n")
 
 	var output string
-	for i, word := range line {
-		if word == "" && i == 0 {
-			continue
-		}
-		if word == "" {
+	for _, line := range lines {
+		if line == "" {
 			output += "\n"
 			continue
 		}
-		for i := 1; i < 9; i++ {
-			for _, ascii := range word {
-				if ascii < 32 || ascii > 126 {
+
+		for row := 1; row < 9; row++ { // banner height = 8
+			for _, ch := range line {
+				if ch < 32 || ch > 126 {
 					fmt.Println("user input out of range")
 					return
 				}
-
-				start := (int(ascii) - 32) * 9
-				output += (bannerTwo[start+i])
+				start := (int(ch) - 32) * 9
+				output += bannerLines[start+row]
 			}
 			output += "\n"
-
 		}
-
-	}
-	err = os.WriteFile(outputfile, []byte(output), 0644)
-	if err != nil {
-		fmt.Println("Error writing file", err)
-		return
 	}
 
+	// Decide where to print
+	if outputfile == "" {
+		fmt.Print(output) // terminal output
+	} else {
+		err = os.WriteFile(outputfile, []byte(output), 0644)
+		if err != nil {
+			fmt.Println("Error writing file:", err)
+			return
+		}
+	}
 }
