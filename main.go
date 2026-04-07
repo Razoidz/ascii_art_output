@@ -9,13 +9,14 @@ import (
 
 func main() {
 
-	if len(os.Args) < 2 && len(os.Args) > 4{
+	
+	if len(os.Args) < 2 || len(os.Args) > 4 {
 		fmt.Println("Usage: go run . [OPTION] [STRING] [BANNER] \n  EX: go run . --output=<fileName.txt> something standard")
 		return
 	}
 
 	var outputfile string
-	flag.StringVar(&outputfile, "output", "", "output the ascii character to the file defined")
+	flag.StringVar(&outputfile, "output", "output.txt", "output the ascii character to the file defined")
 	//output := flag.String("output", "", "output the ascii charcter to the file defined")
 	flag.Parse()
 	
