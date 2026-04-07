@@ -44,21 +44,28 @@ func main() {
 
 	var output string
 	for _, line := range lines {
+		if input == ""{
+		return
+	}
 		if line == "" {
 			output += "\n"
 			continue
 		}
-
+		
 		for row := 1; row < 9; row++ { // banner height = 8
 			for _, ch := range line {
 				if ch < 32 || ch > 126 {
-					fmt.Println("user input out of range")
+					fmt.Printf("Error: unsupported character %q\n", ch)
 					return
 				}
+				
 				start := (int(ch) - 32) * 9
 				output += bannerLines[start+row]
+				
 			}
+			
 			output += "\n"
+			
 		}
 	}
 
