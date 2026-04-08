@@ -11,7 +11,7 @@ func main() {
 
 	if len(os.Args) < 2 || len(os.Args) > 4 {
 		fmt.Println("Usage: go run . [OPTION] [STRING] [BANNER] \n\nEX: go run . --output=<fileName.txt> something standard")
-		os.Exit(1)
+		return
 	}
 
 	var outputfile string
